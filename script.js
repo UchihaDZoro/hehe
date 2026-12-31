@@ -13,7 +13,7 @@ const play = (el, frames, ms, more = {}) => {
 };
 
 /* ---------- music box: Auld Lang Syne (traditional) ---------- */
-let ac, master, loopTimer, muted = false;
+let ac, master, tuneBus, loopTimer, muted = false;
 const semis = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 10 }; // B is B flat
 const freq = n => 440 * 2 ** ((semis[n[0]] + 12 * (+n[1] + 1) - 69) / 12);
 const tune = 'C5 1 F5 1.5 F5 .5 F5 1 A5 1 G5 1.5 F5 .5 G5 1 A5 1 F5 1.5 F5 .5 A5 1 C6 1 D6 3 D6 1 C6 1.5 A5 .5 A5 1 F5 1 G5 1.5 F5 .5 G5 1 A5 1 F5 1.5 D5 .5 D5 1 C5 1 F5 3 D6 1 C6 1.5 A5 .5 A5 1 F5 1 G5 1.5 F5 .5 G5 1 D6 1 C6 1.5 A5 .5 A5 1 C6 1 D6 3 D6 1 C6 1.5 A5 .5 A5 1 F5 1 G5 1.5 F5 .5 G5 1 A5 1 F5 1.5 D5 .5 D5 1 C5 1 F5 4'.split(' ');
@@ -26,7 +26,7 @@ function note(f, t, vol, len = 1.8) {
     g.gain.setValueAtTime(0, t);
     g.gain.linearRampToValueAtTime(vol * v, t + .008);
     g.gain.exponentialRampToValueAtTime(.0001, t + len / Math.sqrt(mult));
-    o.connect(g).connect(master); o.start(t); o.stop(t + len + .05);
+    o.connect(g).connect(tuneBus); o.start(t); o.stop(t + len + .05);
   }
 }
 function noise(t, len, from, to, vol) {
@@ -44,28 +44,54 @@ function loop() {
   for (let bar = 0; bar < 16; bar++) bass[bar % 8].split(' ').forEach((n, k) => note(freq(n), t0 + (1 + bar * 4 + k) * beat, .05, 2.4));
   loopTimer = setTimeout(loop, (b + 3) * beat * 1000);
 }
-// The song: a 22-second cut that repeats without a gap. Replace music.mp3 to change it.
-// If it cannot load, the built-in tune plays instead.
+// Auld Lang Syne plays from the mailbox until the envelope is opened.
+function startTune() {
+  clearTimeout(loopTimer);
+  tuneBus = ac.createGain(); tuneBus.connect(master);
+  loop();
+}
+function stopTune() {
+  clearTimeout(loopTimer);
+  const bus = tuneBus;
+  bus.gain.setTargetAtTime(0, ac.currentTime, .3);
+  setTimeout(() => bus.disconnect(), 2500);
+}
+
+// Then the song: a 22-second cut that repeats without a gap. Replace music.mp3 to change it.
+// If it cannot load, the first tune simply carries on.
 const songFile = fetch('music.mp3').then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); });
 songFile.catch(() => {});
-async function playMusic() {
+let songSound, songNow = null, songWanted = false;
+async function startSong() {
+  if (!ac) return;
+  songWanted = true;
   try {
-    const data = await songFile, sound = await new Promise((ok, no) => ac.decodeAudioData(data, ok, no));
-    const s = ac.createBufferSource(), g = ac.createGain();
+    const sound = await songSound;
+    if (!songWanted || songNow) return; // the letter was already put back
+    const s = ac.createBufferSource(), g = ac.createGain(), t = ac.currentTime + .7;
     s.buffer = sound; s.loop = true; s.loopEnd = Math.min(22, sound.duration);
-    g.gain.setValueAtTime(0, ac.currentTime); g.gain.linearRampToValueAtTime(.8, ac.currentTime + .6);
-    s.connect(g).connect(master); s.start();
-  } catch { loop(); }
+    g.gain.value = .8; s.connect(g).connect(master); s.start(t);
+    songNow = { s, g }; stopTune();
+  } catch {}
+}
+function stopSong() {
+  songWanted = false;
+  if (!ac) return;
+  if (songNow) { songNow.g.gain.setTargetAtTime(0, ac.currentTime, .3); songNow.s.stop(ac.currentTime + 2); songNow = null; }
+  else stopTune();
 }
 
 function startSound() {
   $('sound').hidden = false;
-  if (ac) return;
   try {
-    ac = new (window.AudioContext || window.webkitAudioContext)();
-    master = ac.createGain(); master.gain.value = muted ? 0 : .7; master.connect(ac.destination);
+    if (!ac) {
+      ac = new (window.AudioContext || window.webkitAudioContext)();
+      master = ac.createGain(); master.gain.value = muted ? 0 : .7; master.connect(ac.destination);
+      songSound = songFile.then(d => new Promise((ok, no) => ac.decodeAudioData(d, ok, no)));
+      songSound.catch(() => {});
+    }
     noise(ac.currentTime + .1, .5, 300, 900, .35);
-    playMusic();
+    startTune();
   } catch { $('sound').hidden = true; }
 }
 $('sound').onclick = () => {
@@ -239,6 +265,7 @@ $('seal').onclick = async () => {
   if (step !== 'seal') return; step = 'moving';
   $('hint').textContent = '';
   noise(ac ? ac.currentTime : 0, .12, 2400, 500, .5);
+  startSong();
   await play($('seal'), [{ transform: 'none', opacity: 1 }, { transform: 'scale(1.18) rotate(-8deg)', opacity: 1, offset: .3 }, { transform: 'translateY(160px) rotate(50deg) scale(.8)', opacity: 0 }], 650);
   const flap = $('flap');
   await play(flap, [{ transform: 'perspective(1200px) rotateX(0)' }, { transform: 'perspective(1200px) rotateX(90deg)' }], 320, { easing: 'ease-in' });
@@ -280,6 +307,7 @@ $('again').onclick = () => {
   $('flap').removeAttribute('style'); $('front').inert = false; $('open').disabled = false; $('hint').textContent = '';
   stage.classList.remove('fading');
   body.classList.replace('at-letter', 'at-box');
+  stopSong();
   scrollTo(0, 0); step = 'box'; skyOn = true; inFinale = false;
   $('open').focus({ preventScroll: true });
 };
