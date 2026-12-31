@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>A letter for Nancy, 2027</title>
+<meta name="description" content="You have mail. Open the mailbox to read it.">
+<meta name="robots" content="noindex,nofollow,noimageindex">
+<meta property="og:title" content="Nancy, you have mail">
+<meta property="og:description" content="Open the mailbox to read it.">
+<meta property="og:image" content="https://uchihadzoro.github.io/hehe/preview.jpg">
+<meta name="theme-color" content="#0d3640">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kalam:wght@300;400;700&family=Yatra+One&display=swap">
+<link rel="stylesheet" href="style.css">
+<noscript><style>.stage,.bar{display:none!important}main{display:block!important}</style></noscript>
+</head>
+<body class="at-box">
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <pattern id="arch" width="34" height="64" patternUnits="userSpaceOnUse" patternTransform="translate(20 2)">
+      <path class="win" d="M8 46V24a9 9 0 0 1 18 0v22z"/>
+    </pattern>
+    <symbol id="campus" viewBox="0 0 1600 260" preserveAspectRatio="xMidYMax slice">
+      <g class="far"><path d="M0 190q160-70 340-40t360-20 420 10 480-10v130H0z"/></g>
+      <g class="bld">
+        <path d="M420 122h300v138H420zM880 122h300v138H880zM410 112h316v12H410zM874 112h316v12H874z"/>
+        <path d="M716 84h168v176H716zM706 74h188v12H706zM762 26h76v50h-76zM752 18h96v10h-96zM762 18q38-44 76 0zM798-14h4v16h-4z"/>
+        <path d="M432 100h16v12h-16zM1152 100h16v12h-16z"/>
+      </g>
+      <g fill="url(#arch)">
+        <rect x="428" y="130" width="272" height="52"/><rect x="428" y="194" width="272" height="52"/>
+        <rect x="904" y="130" width="272" height="52"/><rect x="904" y="194" width="272" height="52"/>
+      </g>
+      <path class="win" d="M757 160v-22a9 9 0 0 1 18 0v22zM791 160v-22a9 9 0 0 1 18 0v22zM825 160v-22a9 9 0 0 1 18 0v22z"/><path class="win" d="M770 260v-52a30 30 0 0 1 60 0v52z"/><circle class="win" cx="800" cy="50" r="15"/>
+      <path class="bld" d="M799 39h2v11l7 5-1 2-8-6z"/>
+      <g class="tree">
+        <circle cx="90" cy="196" r="52"/><circle cx="150" cy="214" r="44"/><circle cx="30" cy="222" r="40"/><circle cx="290" cy="224" r="34"/><circle cx="350" cy="208" r="40"/>
+        <circle cx="1270" cy="212" r="42"/><circle cx="1330" cy="228" r="32"/><circle cx="1470" cy="200" r="54"/><circle cx="1550" cy="216" r="48"/>
+        <circle cx="640" cy="250" r="16"/><circle cx="690" cy="252" r="14"/><circle cx="910" cy="252" r="14"/><circle cx="960" cy="250" r="16"/>
+        <path d="M0 240h1600v20H0z"/>
+      </g>
+    </symbol>
+  </defs>
+</svg>
+
+<canvas id="sky" aria-hidden="true"></canvas>
+
+<button class="bar" id="sound" type="button" aria-label="Mute the music" title="Mute the music" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path class="on" d="M16 9q2.4 3 0 6M18.6 6.500q4.600 5.500 0 11"/><path class="off" d="M16.500 9.500l5 5M21.500 9.500l-5 5"/></svg></button>
+
+<!-- The mailbox and the envelope -->
+<div class="stage" id="stage">
+  <div class="scene" id="scene">
+    <svg class="lights" id="lights" viewBox="0 0 1600 200" preserveAspectRatio="xMidYMin slice" aria-hidden="true"></svg>
+    <svg class="campus" aria-hidden="true"><use href="#campus"/></svg>
+    <div class="ground" aria-hidden="true"></div>
+
+    <div class="hello" id="hello">
+      <h1>Nancy, your first letter of 2027 is here</h1>
+      <p id="count">Posted on the last night of 2026.</p>
+      <button class="go" id="open" type="button">Open the mailbox</button>
+    </div>
+
+    <div class="box" id="box">
+      <svg viewBox="0 0 360 640" aria-hidden="true">
+        <defs>
+          <linearGradient id="red" gradientUnits="userSpaceOnUse" x1="60" x2="300" y1="0" y2="0">
+            <stop offset="0" stop-color="#7d0f1c"/><stop offset=".2" stop-color="#c81f2d"/><stop offset=".36" stop-color="#f0503f"/><stop offset=".52" stop-color="#d62431"/><stop offset=".82" stop-color="#a31524"/><stop offset="1" stop-color="#640a16"/>
+          </linearGradient>
+          <linearGradient id="blk" gradientUnits="userSpaceOnUse" x1="50" x2="310" y1="0" y2="0">
+            <stop offset="0" stop-color="#04161b"/><stop offset=".34" stop-color="#2f5763"/><stop offset=".6" stop-color="#0c2a32"/><stop offset="1" stop-color="#031116"/>
+          </linearGradient>
+          <radialGradient id="warm" cx=".5" cy=".6" r=".75"><stop offset="0" stop-color="#ffd98a"/><stop offset=".5" stop-color="#e8862e"/><stop offset="1" stop-color="#5b1512"/></radialGradient>
+        </defs>
+        <ellipse cx="180" cy="618" rx="168" ry="18" fill="#041a20" opacity=".6"/>
+        <path d="M52 560h256v46q-128 28-256 0z" fill="url(#blk)"/>
+        <path d="M60 150h240v412q-120 24-240 0z" fill="url(#red)"/>
+        <path d="M60 540q120 24 240 0v10q-120 24-240 0z" fill="#5a0813" opacity=".6"/>
+        <!-- cap -->
+        <path d="M66 128Q76 44 180 34q104 10 114 94z" fill="url(#red)"/>
+        <path d="M120 58q-24 22-28 62M180 36v88M240 58q24 22 28 62" fill="none" stroke="#6d0c18" stroke-width="2.5" opacity=".55"/>
+        <path d="M42 126q138-26 276 0v22q-138 30-276 0z" fill="url(#red)"/>
+        <path d="M42 148q138 30 276 0v9q-138 30-276 0z" fill="#5a0813"/>
+        <circle cx="180" cy="28" r="13" fill="url(#red)"/><circle cx="176" cy="24" r="4" fill="#ffb3a1" opacity=".8"/>
+        <!-- slot with the corner of an envelope -->
+        <path d="M108 206q72 14 144 0v30q-72 14-144 0z" fill="#2b0308"/>
+        <g class="peek">
+          <path d="M132 222l98-8 6 34-98 10z" fill="#e4eff8"/>
+          <path d="M138 258l98-10-1-6-98 10z" fill="#d3222a"/><path d="M160 256l22-2-1-6-22 2zM204 251l22-2-1-6-22 2z" fill="#1c3f94"/>
+        </g>
+        <path d="M96 196q84 18 168 0v13q-84 18-168 0z" fill="url(#red)"/><path d="M96 209q84 18 168 0v4q-84 18-168 0z" fill="#4c0610" opacity=".7"/>
+        <!-- inside -->
+        <path d="M104 292q76 14 152 0v206q-76 16-152 0z" fill="url(#warm)"/>
+        <path d="M104 292q76 14 152 0v18q-76 14-152 0z" fill="#3a0509" opacity=".7"/>
+        <g class="inside"><path d="M122 470l112-6 4 24-114 12z" fill="#e4eff8"/><path d="M118 446l114 10-2 24-114-8z" fill="#cfe2f1"/><path d="M122 432l108-4 2 28-108 2z" fill="#f2f8fc"/></g>
+      </svg>
+      <div class="door" id="door">
+        <svg class="front" viewBox="104 292 152 212" aria-hidden="true">
+          <path d="M104 292q76 14 152 0v206q-76 16-152 0z" fill="url(#red)" stroke="url(#red)" stroke-width="3"/>
+          <path d="M110 300q70 12 140 0v192q-70 14-140 0z" fill="none" stroke="#6d0c18" stroke-width="2.5"/>
+          <path d="M126 326q54 9 108 0v96q-54 9-108 0z" fill="#e9f2f9"/>
+          <text x="180" y="376" text-anchor="middle" class="yr">2027</text>
+          <text x="180" y="396" text-anchor="middle" class="sm">Next collection</text>
+          <text x="180" y="412" text-anchor="middle" class="sm">1 January, midnight</text>
+          <circle cx="236" cy="452" r="9" fill="#ffb53d"/><path d="M234 449h4l-1 9h-2z" fill="#4c0610"/>
+        </svg>
+        <svg class="rear" viewBox="104 292 152 212" aria-hidden="true"><path d="M104 292q76 14 152 0v206q-76 16-152 0z" fill="#6d0c18"/><path d="M116 306q64 10 128 0v180q-64 12-128 0z" fill="#570711"/></svg>
+      </div>
+      <div class="glow" aria-hidden="true"></div>
+    </div>
+  </div>
+
+  <div class="desk" id="desk">
+    <div class="burst" id="burst" aria-hidden="true"></div>
+    <div class="env" id="env">
+      <div class="turn" id="turn">
+        <button class="face front" id="front" type="button" aria-label="Envelope addressed to Nancy. Turn it over.">
+          <span class="addr"><b>Nancy</b><span>The whole of 2027</span><span>(do not open while asleep)</span></span>
+          <span class="stamp"><img src="photos/frame-s.jpg" alt=""><i>2027</i></span>
+          <svg class="mark" viewBox="0 0 220 110" aria-hidden="true">
+            <circle cx="55" cy="55" r="48"/><circle cx="55" cy="55" r="33"/>
+            <text x="55" y="52" text-anchor="middle">31 Dec</text><text x="55" y="70" text-anchor="middle">2026</text>
+            <path d="M106 28q14-10 28 0t28 0 28 0 28 0M108 46q14-10 28 0t28 0 28 0 28 0M108 64q14-10 28 0t28 0 28 0 28 0M106 82q14-10 28 0t28 0 28 0 28 0"/>
+          </svg>
+        </button>
+        <div class="face back" id="back">
+          <div class="lining"></div>
+          <div class="sheetlet" id="sheetlet"><b>Dear Nancy,</b><i></i><i></i><i></i><i></i></div>
+          <svg class="pocket" viewBox="0 0 100 64" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M0 0L52 36 0 64z" fill="#dce9f4"/><path d="M100 0L48 36l52 28z" fill="#dce9f4"/><path d="M0 64L45 31q5-4 10 0l45 33z" fill="#eaf3fa"/>
+          </svg>
+          <svg class="flap" id="flap" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0h100L54 37q-4 4-8 0z"/></svg>
+          <button class="seal" id="seal" type="button" aria-label="Break the seal">
+            <svg viewBox="0 0 100 100" aria-hidden="true">
+              <path d="M50 4c12 0 15 6 25 9s17 10 18 21 5 14 1 25-5 18-15 24-14 12-27 12-19-1-28-8S9 74 7 62 3 46 8 34s9-15 19-21S38 4 50 4z" fill="#b51a28"/>
+              <circle cx="50" cy="50" r="33" fill="#cf2734"/><circle cx="50" cy="50" r="33" fill="none" stroke="#8a101d" stroke-width="2.5"/>
+              <text x="50" y="65" text-anchor="middle">N</text>
+              <path d="M20 36q8-18 26-22" stroke="#ff8d80" stroke-width="4" fill="none" stroke-linecap="round" opacity=".7"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+    <p class="hint" id="hint" role="status"></p>
+  </div>
+  <div class="veil" id="veil"></div>
+</div>
+
+<main id="letter">
+  <div class="rows" id="rows">
+    <svg class="route" id="route" aria-hidden="true"><path/><g id="plane"><path d="M-22-14L26 0-22 14l8-14z" fill="#f2f8fc"/><path d="M-14 0L26 0-22 14z" fill="#b9d3e6"/></g></svg>
+
+    <section class="row top">
+      <article class="sheet">
+        <h2 id="dear" tabindex="-1">Dear Nancy,</h2>
+        <p>I honestly don't know where to begin. There are probably a hundred things I want to say, and knowing us, I'll probably end up adding another hundred before I'm done. But I guess the last day of the year is a good enough excuse to get a little sentimental.</p>
+        <p>First of all, thank you for being you. Although, I must admit, being you comes with quite a few complications. Your questionable gift-selection abilities, your extraordinarily creative business ideas, your questionable sleeping habits, and your ability to turn the most ordinary conversation into a completely unexpected brainstorming session. I really don't know how one person manages to be all of these things simultaneously.</p>
+        <p>But I wouldn't have it any other way.</p>
+      </article>
+      <aside>
+        <figure class="print r1"><button type="button"><img src="photos/frame.jpg" width="960" height="1280" alt="The two of you making peace signs and holding a framed photo collage"></button><figcaption>Peace signs, as required</figcaption></figure>
+      </aside>
+    </section>
+
+    <section class="row flip">
+      <article class="sheet">
+        <p>I still remember those cards you gave me on my birthday. I genuinely wasn't expecting them, and you somehow managed to make me emotional with a bunch of cards. I don't think you realise how much that meant to me. It's funny how something so simple can become one of those memories you know you'll carry for a long time. Although, please don't let this compliment encourage your future gift-buying adventures. I still believe you need supervision.</p>
+        <p>One thing I've always found amusing about you is the way your mind works. Stone-paper books and diaries, a coffee shop where people can print things on coffee, and probably several other ideas I've forgotten by now. I sometimes wonder whether you ever have a normal thought. 😂 But there's something genuinely lovely about how excited you get about new ideas and possibilities. You have this way of making even the most random things sound worth exploring. I hope you never lose that curiosity or enthusiasm.</p>
+      </article>
+      <aside class="pair">
+        <figure class="print r2"><button type="button"><img src="photos/cards.jpg" width="960" height="1280" alt="The two of you holding the handmade pop-up birthday cards"></button><figcaption>The cards in question</figcaption></figure>
+        <div class="coffee" id="coffee">
+          <svg viewBox="0 0 320 300" role="img" aria-label="A cup of coffee with a drawing printed on the foam">
+            <ellipse cx="150" cy="160" rx="142" ry="134" fill="#0a2a33"/>
+            <ellipse cx="150" cy="150" rx="140" ry="134" fill="#eaf3fa"/><ellipse cx="150" cy="150" rx="104" ry="100" fill="#c7dbea"/>
+            <path d="M232 84q58-34 74 4t-52 58" fill="none" stroke="#d3222a" stroke-width="20" stroke-linecap="round"/>
+            <circle cx="150" cy="148" r="92" fill="#d3222a"/><circle cx="150" cy="148" r="80" fill="#8a4b22"/><circle cx="150" cy="148" r="74" fill="#e9c391"/>
+            <path d="M92 118q14-32 46-38" stroke="#f8e2c2" stroke-width="7" fill="none" stroke-linecap="round"/>
+            <g id="foam" fill="none" stroke="#6b3413" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"></g>
+            <g id="head"><rect x="62" y="-8" width="176" height="16" rx="5" fill="#0c323c"/><rect x="140" y="6" width="20" height="8" fill="#ffb53d"/></g>
+          </svg>
+          <button type="button" id="print">Print another idea</button>
+        </div>
+      </aside>
+    </section>
+
+    <section class="row">
+      <article class="sheet">
+        <p>And I hope you know how much I admire the person you are beyond all those ideas. The way you put yourself into things, the way you care about people, and the way you take responsibility even when things get difficult. I've seen how much effort you put into SCPT, the countless calls with HR, the coordination, the responsibilities and everything that happens behind the scenes. I know people don't always see the amount of work involved, and sometimes they're very quick to criticise without understanding the effort it takes to keep things moving.</p>
+        <p>What happened in November was particularly difficult, and I hope you don't let those experiences make you question your own worth or the work you've put in. You have contributed more than you probably give yourself credit for. I genuinely hope that one day you receive the same appreciation and support that you so readily give everyone else.</p>
+        <p>Because that's something I really wish you'd work on: looking after yourself a little more. You trust people, invest in them, give them your time, and sometimes seem to forget that your own time and happiness matter just as much. You don't have to be everyone's problem solver, Nancy. You don't have to answer every call, fix every situation or make everyone happy. And please, occasionally put your phone on silent for a reason other than sleeping for 14 hours and making half the college wonder where you've disappeared. 😭</p>
+      </article>
+      <aside>
+        <figure class="print r3"><button type="button"><img src="photos/inventiv.jpg" width="960" height="1280" alt="Three people in formals at the IInvenTiv 2026 stall"></button><figcaption>IInvenTiv 2026, best behaviour</figcaption></figure>
+      </aside>
+    </section>
+
+    <section class="row flip">
+      <article class="sheet">
+        <p>Speaking of which, I don't think I'll ever forget those incidents. The Inter-IIT episode and then the library movie-night aftermath, when your phone was on silent and your parents ended up calling your roommates and then me. At this point, I think your sleep schedule is a bigger threat to your social circle than any academic deadline. And somehow you still managed to miss an endsem because of it. Truly a remarkable talent.</p>
+        <p>Then there's Singapore. You went for the Singapore-India Hackathon and came back with four stitches on your head. FOUR. I mean, seriously, Nancy? We need to have a conversation about your definition of a successful international trip. Most people bring back souvenirs; you decided to bring back a medical report. Please be a little kinder to yourself in 2027.</p>
+      </article>
+      <aside class="pair">
+        <div class="phone play" id="phone" role="img" aria-label="A phone on silent. It has been 14 hours. Missed calls from parents, roommates and me.">
+          <div class="screen"><span class="zs"><i>z</i><i>z</i><i>z</i></span><b id="hrs">0 h</b><span>asleep, on silent</span>
+            <ul><li>Missed call: parents</li><li>Missed call: roommates</li><li>Missed call: me</li></ul></div>
+        </div>
+        <svg class="bag play" viewBox="0 0 340 290" role="img" aria-label="A suitcase from Singapore with four stitches in it">
+          <path d="M124 60V28q0-14 14-14h64q14 0 14 14v32" fill="none" stroke="#062028" stroke-width="13"/>
+          <rect x="20" y="58" width="300" height="208" rx="26" fill="#ffb53d"/><path d="M20 84q0-26 26-26h28v208H46q-26 0-26-26zM266 58h28q26 0 26 26v156q0 26-26 26h-28z" fill="#ee9420"/>
+          <circle cx="66" cy="272" r="13" fill="#062028"/><circle cx="274" cy="272" r="13" fill="#062028"/>
+          <g transform="rotate(-7 160 118)"><rect x="92" y="84" width="150" height="58" rx="6" fill="#eaf3fa"/><text x="167" y="124" text-anchor="middle">Singapore</text></g>
+          <path d="M98 208q70-26 146-4" fill="none" stroke="#a31524" stroke-width="6" stroke-linecap="round"/>
+          <g class="st" stroke="#0d3640" stroke-width="6" stroke-linecap="round"><path pathLength="1" d="M122 182l6 38"/><path pathLength="1" d="M154 174l3 39"/><path pathLength="1" d="M186 173l0 39"/><path pathLength="1" d="M219 177l-4 38"/></g>
+        </svg>
+      </aside>
+    </section>
+  </div>
+
+  <section class="cinema">
+    <figure><button type="button"><img src="photos/cinema.jpg" width="1280" height="960" alt="The two of you in 3D glasses in a blue-lit cinema"></button></figure>
+    <p>And amidst all these responsibilities, we somehow managed to create our own little collection of memories. The late-night movie screenings in the library, your SCPT room keys becoming our unofficial theatre passes, watching Spider-Man together, all those random conversations and the countless ideas we've discussed. I hope you know that these seemingly ordinary moments are genuinely special to me. Sometimes it's not the big achievements that make a year memorable, but the people you share the most random Tuesdays and completely unnecessary conversations with.</p>
+    <div class="seats" id="seats" aria-hidden="true"></div>
+  </section>
+
+  <div class="rows">
+    <section class="row">
+      <article class="sheet">
+        <p>I'm also really glad that I got to have you as my co-founder in Vesta. But more than the title, the company or whatever we eventually build, I'm happy that I have someone with whom I can share these ambitions. Someone who gets excited about possibilities, isn't afraid to think big, and occasionally needs to be reminded that we should probably finish one thing before starting five more. I hope we get to build something we're both incredibly proud of.</p>
+        <p>I also want you to know that I haven't forgotten how you stood by me through some of the uncertain parts of this year. Your constant assurances about placements, your willingness to listen, and those random messages that would arrive when I least expected them. You probably thought you were just having another ordinary conversation, but sometimes those conversations were exactly what I needed. You have this rather effortless way of making things feel a little lighter, and I don't think that's something everyone possesses.</p>
+      </article>
+      <aside>
+        <figure class="print wide r1"><button type="button"><img src="photos/laptops.jpg" width="1280" height="960" alt="The two of you working on laptops inside a bus fitted out as a computer lab"></button><figcaption>Laptops open, bus parked</figcaption></figure>
+      </aside>
+    </section>
+
+    <section class="row flip">
+      <article class="sheet">
+        <p>August could have made things different between us. All those rumours and unnecessary conversations could have created a distance, but they didn't. I'm glad we never allowed other people's opinions to define something that was ours to understand. If anything, I think it showed that our bond was a lot stronger than some people might have assumed.</p>
+        <p>I don't know if I tell you this enough, but I'm genuinely grateful to have you in my life. Not just because of the things you've done for me, or because of everything we've worked on, but simply because of the person you are. You're funny, ambitious, occasionally chaotic, sometimes ridiculously stubborn, a little too trusting, and someone who cares more than she probably lets on.</p>
+        <p>And I hope you never feel that you need to be a particular version of yourself around me. You don't always have to be the responsible SCPT representative, the ambitious co-founder, the person with the next big idea or the one who has everything figured out. You can have bad days, be confused, complain about absolutely everything, or just do nothing for a change. You deserve that space, too.</p>
+      </article>
+      <aside class="full"><svg class="rope" id="rope" viewBox="0 0 340 900" role="img" aria-label="Two loose threads that wind together into one strong rope"></svg></aside>
+    </section>
+
+    <section class="row">
+      <article class="sheet">
+        <p>I hope 2027 is kinder to you. I hope you get opportunities that excite you, people who appreciate you, experiences that make you happy, and reasons to be proud of yourself. I hope you travel more, accomplish the things you've been dreaming about, and get to see all the effort you've put into things turn into something meaningful.</p>
+        <p>And selfishly, I hope I'm around for plenty of those moments. I hope there are more movies, more random adventures, more ridiculous startup ideas, more conversations that somehow last hours, and more memories that we'll laugh about years later.</p>
+        <p>I don't know where life will take either of us after college. Things will change, responsibilities will grow, and we might not always be in the same place or have the luxury of talking as often. But I really hope distance and busy schedules never take away the ease with which we can pick up a conversation, share something ridiculous, or simply check in on each other.</p>
+      </article>
+      <aside>
+        <figure class="print wide r2"><button type="button"><img src="photos/garden.jpg" width="1280" height="960" alt="A selfie of three friends on a terrace above a round flower garden"></button><figcaption>More of this, please</figcaption></figure>
+      </aside>
+    </section>
+
+    <section class="row flip">
+      <article class="sheet">
+        <p>We started this year with some pretty incredible victories, but somewhere along the way, I realised that the people who make the journey worthwhile are often more important than the victories themselves.</p>
+        <p>And you're definitely one of those people for me.</p>
+        <p>So thank you, Nancy. For the cards, the laughs, the random ideas, the movie nights, the reassurance, the adventures, the chaos, and for all the little things you probably don't even remember doing.</p>
+        <p>I'm really glad I met you. I'm glad we became friends. And I'm even more glad that, despite everything this year threw at us, our friendship just grew stronger.</p>
+      </article>
+      <aside>
+        <figure class="print wide r3"><button type="button"><img src="photos/cheques.jpg" width="1280" height="720" alt="The two of you laughing at each other over giant prize cheques at Agglomeration 2.0"></button><figcaption>Agglomeration 2.0, January 2026</figcaption></figure>
+      </aside>
+    </section>
+
+    <section class="row solo">
+      <article class="sheet">
+        <p>I hope you know how special you are, and I hope 2027 reminds you of that in a hundred different ways.</p>
+        <p>Here's to another year of making questionable decisions, dreaming ridiculously big, annoying each other, and hopefully getting somewhere with at least a few of our ideas.</p>
+        <p>And please, Nancy, get some sleep. I would very much like to enter 2027 without having to coordinate an emergency search party because you've decided to take a 16-hour nap.</p>
+      </article>
+    </section>
+  </div>
+
+  <section class="finale" id="finale">
+    <p class="shout">Happy New Year, you absolute disaster of a human being.</p>
+    <p class="glad">I'm really, really glad it's you. ❤️</p>
+    <button class="go" id="fire" type="button">Light a firework</button>
+  </section>
+
+  <section class="dawn" id="dawn">
+    <div class="sun" id="sun" aria-hidden="true"></div>
+    <svg class="campus" aria-hidden="true"><use href="#campus"/></svg>
+    <div class="card">
+      <button type="button" class="pic"><img src="photos/lunch.jpg" width="1280" height="960" alt="The two of you at a restaurant table with full plates of rice"></button>
+      <div><p>P.S. I still think you owe me a better gift next time and 2-3 treats. You can start planning now. xD</p>
+      <button class="again" id="again" type="button">Put the letter back in the mailbox</button></div>
+    </div>
+  </section>
+</main>
+
+<dialog id="big"><button type="button" aria-label="Close photo"><img alt=""></button></dialog>
+<script src="script.js"></script>
+</body>
+</html>
