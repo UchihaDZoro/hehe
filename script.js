@@ -13,7 +13,7 @@ const play = (el, frames, ms, more = {}) => {
 };
 
 /* ---------- music box: Auld Lang Syne (traditional) ---------- */
-let ac, master, loopTimer, muted = false;
+let ac, master, tuneBus, loopTimer, muted = false;
 const semis = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 10 }; // B is B flat
 const freq = n => 440 * 2 ** ((semis[n[0]] + 12 * (+n[1] + 1) - 69) / 12);
 const tune = 'C5 1 F5 1.5 F5 .5 F5 1 A5 1 G5 1.5 F5 .5 G5 1 A5 1 F5 1.5 F5 .5 A5 1 C6 1 D6 3 D6 1 C6 1.5 A5 .5 A5 1 F5 1 G5 1.5 F5 .5 G5 1 A5 1 F5 1.5 D5 .5 D5 1 C5 1 F5 3 D6 1 C6 1.5 A5 .5 A5 1 F5 1 G5 1.5 F5 .5 G5 1 D6 1 C6 1.5 A5 .5 A5 1 C6 1 D6 3 D6 1 C6 1.5 A5 .5 A5 1 F5 1 G5 1.5 F5 .5 G5 1 A5 1 F5 1.5 D5 .5 D5 1 C5 1 F5 4'.split(' ');
@@ -26,7 +26,7 @@ function note(f, t, vol, len = 1.8) {
     g.gain.setValueAtTime(0, t);
     g.gain.linearRampToValueAtTime(vol * v, t + .008);
     g.gain.exponentialRampToValueAtTime(.0001, t + len / Math.sqrt(mult));
-    o.connect(g).connect(master); o.start(t); o.stop(t + len + .05);
+    o.connect(g).connect(tuneBus); o.start(t); o.stop(t + len + .05);
   }
 }
 function noise(t, len, from, to, vol) {
@@ -51,13 +51,46 @@ fetch('music.mp3', { method: 'HEAD' }).then(r => {
   song = new Audio('music.mp3'); song.loop = true; song.preload = 'auto'; song.volume = .6;
 }).catch(() => {});
 
+/* ---------- the song: YouTube's own player, looping one part ---------- */
+const VIDEO = 'goPK7Z72uF0', FROM = 0, TO = 78; // seconds; change these to loop a different part
+let yt = null, ytReady = false, wantSong = false;
+function loadSong() {
+  if (window.YT) return;
+  window.onYouTubeIframeAPIReady = () => {
+    yt = new YT.Player('song', {
+      videoId: VIDEO, playerVars: { start: FROM, playsinline: 1, rel: 0 },
+      events: {
+        onReady: () => { ytReady = true; if (wantSong) playSong(); },
+        onStateChange: e => {
+          if (e.data === YT.PlayerState.PLAYING) { hush(true); if (muted) yt.mute(); }
+          if (e.data === YT.PlayerState.ENDED) { yt.seekTo(FROM, true); yt.playVideo(); }
+        }
+      }
+    });
+    let faded = false;
+    setInterval(() => {
+      if (!ytReady || yt.getPlayerState() !== 1) return;
+      const left = TO - yt.getCurrentTime();
+      if (left <= 0) yt.seekTo(FROM, true);
+      else if (left < 1.6) { faded = true; yt.setVolume(Math.round(70 * left / 1.6)); }
+      else if (faded) { faded = false; yt.setVolume(70); }
+    }, 150);
+  };
+  const s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; document.head.append(s);
+}
+function playSong() { wantSong = true; if (ytReady && !song) { yt.setVolume(70); yt.playVideo(); } }
+// the built-in tune steps aside only once the video is really playing
+function hush(on) { if (tuneBus) tuneBus.gain.setTargetAtTime(on ? 0 : 1, ac.currentTime, .5); }
+
 function startSound() {
   $('sound').hidden = false;
+  loadSong();
   if (ac) return;
   if (song) song.muted = muted;
   try {
     ac = new (window.AudioContext || window.webkitAudioContext)();
     master = ac.createGain(); master.gain.value = muted ? 0 : .7; master.connect(ac.destination);
+    tuneBus = ac.createGain(); tuneBus.connect(master);
     noise(ac.currentTime + .1, .5, 300, 900, .35);
     if (song) song.play().catch(() => { song = null; loop(); }); else loop();
   } catch { $('sound').hidden = true; }
@@ -65,6 +98,7 @@ function startSound() {
 $('sound').onclick = () => {
   muted = !muted;
   if (song) song.muted = muted;
+  if (ytReady) muted ? yt.mute() : yt.unMute();
   if (master) master.gain.setTargetAtTime(muted ? 0 : .7, ac.currentTime, .1);
   $('sound').classList.toggle('mute', muted);
   $('sound').ariaLabel = $('sound').title = muted ? 'Play the music' : 'Mute the music';
@@ -263,6 +297,7 @@ function showLetter() {
   body.classList.replace('at-box', 'at-letter');
   scrollTo(0, 0);
   layRoute(); onScroll();
+  playSong();
   play($('dear'), [{ clipPath: 'inset(-20% 100% -20% 0)' }, { clipPath: 'inset(-20% -5% -20% 0)' }], 1300, { delay: 500, easing: 'linear' });
   $('dear').focus({ preventScroll: true });
   play($('veil'), [{ opacity: 1 }, { opacity: 0 }], 900).then(() => stage.classList.remove('fading'));
@@ -275,6 +310,7 @@ $('again').onclick = () => {
   $('flap').removeAttribute('style'); $('front').inert = false; $('open').disabled = false; $('hint').textContent = '';
   stage.classList.remove('fading');
   body.classList.replace('at-letter', 'at-box');
+  wantSong = false; if (ytReady) yt.pauseVideo(); hush(false);
   scrollTo(0, 0); step = 'box'; skyOn = true; inFinale = false;
   $('open').focus({ preventScroll: true });
 };
