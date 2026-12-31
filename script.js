@@ -44,23 +44,32 @@ function loop() {
   for (let bar = 0; bar < 16; bar++) bass[bar % 8].split(' ').forEach((n, k) => note(freq(n), t0 + (1 + bar * 4 + k) * beat, .05, 2.4));
   loopTimer = setTimeout(loop, (b + 3) * beat * 1000);
 }
+// Put a file named music.mp3 beside index.html and it plays instead of the built-in tune.
+let song = null;
+fetch('music.mp3', { method: 'HEAD' }).then(r => {
+  if (!r.ok) return;
+  song = new Audio('music.mp3'); song.loop = true; song.preload = 'auto'; song.volume = .6;
+}).catch(() => {});
+
 function startSound() {
   $('sound').hidden = false;
   if (ac) return;
+  if (song) song.muted = muted;
   try {
     ac = new (window.AudioContext || window.webkitAudioContext)();
     master = ac.createGain(); master.gain.value = muted ? 0 : .7; master.connect(ac.destination);
     noise(ac.currentTime + .1, .5, 300, 900, .35);
-    loop();
+    if (song) song.play().catch(() => { song = null; loop(); }); else loop();
   } catch { $('sound').hidden = true; }
 }
 $('sound').onclick = () => {
   muted = !muted;
+  if (song) song.muted = muted;
   if (master) master.gain.setTargetAtTime(muted ? 0 : .7, ac.currentTime, .1);
   $('sound').classList.toggle('mute', muted);
   $('sound').ariaLabel = $('sound').title = muted ? 'Play the music' : 'Mute the music';
 };
-document.addEventListener('visibilitychange', () => { if (ac) document.hidden ? ac.suspend() : ac.resume(); });
+document.addEventListener('visibilitychange', () => { if (!ac) return; document.hidden ? ac.suspend() : ac.resume(); if (song) document.hidden ? song.pause() : song.play().catch(() => {}); });
 
 /* ---------- sky: stars and fireworks ---------- */
 const cv = $('sky'), cx = cv.getContext('2d');
